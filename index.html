@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SmartBuddy</title>
+<meta name="claude:search" content="SmartBuddy is a phone-style study companion app. It has a home dashboard, an offline chat assistant, a calculator, notes saved on the device, a study planner and a daily five-question quiz with scores. Blue and purple design that feels like an Android app; similar to a student productivity super-app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SmartBuddy">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f2f3ff;--card:#fff;--ink:#1b1a3d;--mut:#66668a;--line:#e2e3f7;--a:#3b82f6;--b:#8b5cf6;--ok:#16a34a;--bad:#dc2626;--sh:0 4px 16px rgba(80,70,200,.12);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0f26;--card:#1a1b3b;--ink:#ecebff;--mut:#a4a3cb;--line:#2c2d58;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e0f26;--card:#1a1b3b;--ink:#ecebff;--mut:#a4a3cb;--line:#2c2d58;--sh:none;color-scheme:dark}
+html{height:100%;background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#app{display:flex;flex-direction:column;height:100%;max-width:480px;margin:0 auto;background:var(--bg);overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:12px 14px;color:#fff;background:linear-gradient(135deg,#3b82f6,#7c4dff 70%,#9b5cf6)}
+header h1{flex:1;margin:0;font-size:20px;font-weight:700;letter-spacing:-.2px}
+.ib{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.18)}
+main{flex:1;overflow-y:auto;padding:16px}
+main.chat{display:flex;flex-direction:column;padding:0;overflow:hidden}
+nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + 0px)}
+nav button{display:grid;justify-items:center;gap:2px;padding:6px 0;font-size:11px;color:var(--mut);border-radius:12px}
+nav button.on{color:var(--b);font-weight:700}
+nav button.on svg{stroke-width:2.6}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--sh);border:1px solid var(--line);margin-bottom:14px}
+.hero{color:#fff;border:0;background:linear-gradient(135deg,#2f6df0,#6d4af0 60%,#a35cf5);position:relative;overflow:hidden}
+.hero h2{margin:0 0 4px;font-size:24px;letter-spacing:-.4px}
+.hero p{margin:0 0 14px;opacity:.9}
+.stats{display:flex;gap:8px}
+.stats div{flex:1;background:rgba(255,255,255,.18);border-radius:14px;padding:8px 10px;font-size:12px}
+.stats b{display:block;font-size:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--sh)}
+.tile i{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;color:#fff;margin-bottom:10px}
+.tile b{display:block}.tile span{font-size:13px;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 18px;border-radius:14px;color:#fff;font-weight:700;background:linear-gradient(135deg,#3b82f6,#8b5cf6)}
+.btn.ghost{color:var(--b);background:transparent;border:1.5px solid var(--b)}
+.btn.sm{padding:10px 14px}.btn.w{width:100%}
+.in{width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);margin-bottom:10px;outline:0}
+.in:focus,.bar input:focus{border-color:var(--b)}
+.in.big{font-weight:700;font-size:18px}
+textarea.in{resize:vertical;line-height:1.5}
+.row{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}.row .in{margin:0}
+.link{color:var(--b);font-weight:600;padding:10px 0}
+.muted{color:var(--mut);font-size:14px}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+h3{margin:4px 0 10px;font-size:17px}
+.note{display:block;width:100%;text-align:left;margin-bottom:10px}
+.note b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note p{margin:2px 0 6px;color:var(--mut);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:86%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;word-wrap:break-word}
+.m.bot{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start}
+.m.me{color:#fff;background:linear-gradient(135deg,#3b82f6,#8b5cf6);border-bottom-right-radius:6px;align-self:flex-end}
+.m .btn{margin-top:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 8px}
+.chip{flex:none;padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-size:14px;color:var(--b)}
+.bar{display:flex;gap:8px;padding:8px 16px 12px}
+.bar input{flex:1;padding:12px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);outline:0}
+.send{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#3b82f6,#8b5cf6)}
+.disp{text-align:right;padding:18px 16px;border-radius:20px;color:#fff;background:linear-gradient(135deg,#2f6df0,#7c4dff);margin-bottom:12px;min-height:116px}
+.disp small{display:block;min-height:22px;opacity:.8;font-size:18px;word-break:break-all}
+.disp div{font-size:42px;font-weight:700;word-break:break-all;line-height:1.2}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.keys button{height:58px;border-radius:16px;font-size:22px;font-weight:600;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
+.keys .op{color:var(--b)}.keys .fn{color:var(--a)}
+.keys .eq{grid-column:span 4;color:#fff;border:0;background:linear-gradient(135deg,#3b82f6,#8b5cf6)}
+.bartrack{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0}
+.bartrack i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#3b82f6,#8b5cf6);transition:width .3s}
+.task{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.task .ck{flex:none;width:26px;height:26px;border-radius:9px;border:2px solid var(--b);display:grid;place-items:center;color:#fff}
+.task.done .ck{background:var(--b)}.task.done .tt{text-decoration:line-through;opacity:.55}
+.task .tt{flex:1}.task small{color:var(--mut)}.late{color:var(--bad)!important}
+.opt{display:block;width:100%;text-align:left;padding:14px;margin-bottom:10px;border-radius:14px;background:var(--card);border:1.5px solid var(--line)}
+.opt.ok{border-color:var(--ok);background:rgba(22,163,74,.14)}.opt.no{border-color:var(--bad);background:rgba(220,38,38,.12)}
+.big{font-size:56px;font-weight:800;text-align:center;margin:6px 0}
+.days{display:flex;gap:6px;align-items:flex-end;height:70px}
+.days div{flex:1;text-align:center;font-size:11px;color:var(--mut)}
+.days i{display:block;border-radius:6px;background:linear-gradient(180deg,#8b5cf6,#3b82f6);margin-bottom:3px;min-height:4px}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
+.seg button.on{border-color:var(--b);color:var(--b);font-weight:700}
+#toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#1b1a3d;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.show{opacity:1}
+ul.f{padding-left:20px;margin:6px 0}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="app">
+<header id="hd"></header>
+<main id="main"></main>
+<nav id="nav"></nav>
+</div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const st={get(k,d){try{const v=localStorage.getItem("sb_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("sb_"+k,JSON.stringify(v))}catch(e){}}};
+const S={notes:st.get("notes",[]),tasks:st.get("tasks",[]),quiz:st.get("quiz",{}),prefs:st.get("prefs",{name:"",theme:"auto"})};
+const P={home:"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",sparkle:"M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2zM19 3v4M17 5h4",calc:"M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01",notes:"M6 3h9l4 4v14H6zM9 12h7M9 16h5M14 3v5h5",cal:"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4",cup:"M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6",gear:"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",back:"M15 5l-7 7 7 7",plus:"M12 5v14M5 12h14",send:"M4 12l16-8-6 16-3-7z",check:"M5 12l5 5 9-10",trash:"M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"};
+const I=(n,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
+const logo=`<svg width="38" height="38" viewBox="0 0 40 40" style="stroke:none"><rect width="40" height="40" rx="12" fill="#fff" fill-opacity=".22"/><circle cx="14" cy="17" r="3" fill="#fff"/><circle cx="26" cy="17" r="3" fill="#fff"/><path d="M12 25q8 8 16 0" stroke="#fff" stroke-width="3" fill="none"/></svg>`;
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),1800)};
+const now=new Date(),dayN=Math.floor((now.getTime()-now.getTimezoneOffset()*6e4)/864e5),todayISO=new Date(now.getTime()-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+
+/* calculator parser (no eval) */
+function ev(s){s=s.replace(/\s+/g,"");let p=0;const pk=()=>s[p];
+function E(){let v=T();while(pk()=="+"||pk()=="-"){const o=s[p++],r=T();v=o=="+"?v+r:v-r}return v}
+function T(){let v=F();while(pk()=="*"||pk()=="/"){const o=s[p++],r=F();v=o=="*"?v*r:v/r}return v}
+function F(){if(pk()=="-"){p++;return -F()}if(pk()=="("){p++;const v=E();if(pk()!=")")throw 0;p++;return v}const m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(p));if(!m)throw 0;p+=m[0].length;let v=parseFloat(m[0]);while(pk()=="%"){p++;v/=100}return v}
+const r=E();if(p<s.length)throw 0;return r}
+const fmt=r=>isFinite(r)?String(+r.toPrecision(12)):"Can’t divide by 0";
+
+/* quiz data */
+const Q=[["Which planet is known as the Red Planet?",["Mars","Venus","Jupiter","Mercury"],0],["What is 15 × 6?","80,90,96,100".split(","),1],["Which gas do plants take in from the air?",["Oxygen","Carbon dioxide","Nitrogen","Helium"],1],["What is the capital of Japan?",["Seoul","Kyoto","Tokyo","Osaka"],2],["How many continents are there?",["5","6","7","8"],2],["Which is the largest ocean?",["Atlantic","Indian","Arctic","Pacific"],3],["What is H₂O more commonly called?",["Salt","Water","Hydrogen","Oxygen"],1],["What is the square root of 144?",["10","11","12","14"],2],["Who wrote “Romeo and Juliet”?",["Dickens","Shakespeare","Austen","Twain"],1],["What does CPU stand for?",["Central Processing Unit","Computer Power Unit","Core Program Utility","Central Printing Unit"],0],["Which is the fastest land animal?",["Lion","Cheetah","Horse","Leopard"],1],["Which number is prime?",["21","27","29","33"],2]];
+const todayQs=[0,1,2,3,4].map(i=>Q[(dayN*5+i)%Q.length]);
+let qz={i:0,score:0,sel:null,on:false,done:false};
+
+/* assistant */
+const KB={photosynthesis:"Photosynthesis is how plants use sunlight, water and carbon dioxide to make sugar and oxygen.",gravity:"Gravity is the force that pulls objects toward each other. It’s why things fall and why planets orbit the Sun.",pi:"Pi (π) is about 3.14159. It’s the ratio of a circle’s circumference to its diameter.",algorithm:"An algorithm is a step-by-step set of instructions for solving a problem, like a recipe.",fraction:"A fraction shows part of a whole. In 3/4, the 3 is the numerator (parts you have) and 4 is the denominator (parts in the whole).","prime number":"A prime number is greater than 1 and can only be divided by 1 and itself, like 2, 3, 5, 7 and 11.",noun:"A noun names a person, place, thing or idea, such as “teacher”, “Paris” or “courage”.",democracy:"Democracy is a system of government where people choose their leaders by voting.",atom:"An atom is the tiny building block of matter, made of protons, neutrons and electrons."};
+const TIPS=["Study in 25-minute bursts with 5-minute breaks (the Pomodoro method).","Test yourself instead of rereading. Recalling an answer builds memory faster.","Start with the hardest subject while your mind is fresh.","Explain a topic out loud as if teaching a friend. Gaps show up fast.","Sleep well before exams. Memory is stored while you rest.","Put your phone in another room while you study."];
+const JOKES=["Why did the student eat their homework? The teacher said it was a piece of cake.","Why was the math book sad? It had too many problems.","I told my computer I needed a break. Now it won’t stop sending me vacation ads."];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function bot(t){const q=t.toLowerCase().trim(),m=q.replace(/^(what is|what’s|what's|calculate|solve|compute)\s+/,"").replace(/[=?]+$/,"").trim();
+if(/\d/.test(m)&&/^[\d\s+\-*/().%×÷x]+$/.test(m)){try{return{t:m+" = "+fmt(ev(m.replace(/×|x/g,"*").replace(/÷/g,"/")))}}catch(e){}}
+for(const k in KB)if(q.includes(k))return{t:KB[k]};
+if(/^(hi|hello|hey|good (morning|afternoon|evening))/.test(q))return{t:"Hi"+(S.prefs.name?" "+S.prefs.name:"")+"! Ready to study, calculate or quiz?"};
+if(/date|today|day is/.test(q))return{t:"Today is "+now.toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"})+"."};
+if(/\btime\b/.test(q))return{t:"It’s "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+"."};
+if(/joke|funny/.test(q))return{t:rnd(JOKES)};
+if(/tip|study|focus|exam|learn/.test(q))return{t:rnd(TIPS),a:["Open planner","plan"]};
+if(/motivat|sad|tired|stress/.test(q))return{t:"You’re doing better than you think. Pick one small task, finish it, then take a break."};
+if(/note|remember|write/.test(q))return{t:"I can’t write notes for you yet, but the Notes screen is one tap away.",a:["Open notes","notes"]};
+if(/quiz|test me|question/.test(q))return{t:"Today’s quiz has 5 questions. Let’s see your score!",a:["Start quiz","quiz"]};
+if(/plan|schedule|homework|task/.test(q))return{t:"Add your tasks in the Study Planner and tick them off as you go.",a:["Open planner","plan"]};
+if(/calc|math/.test(q))return{t:"Type a sum here, like 25 × 4 + 10, or use the calculator.",a:["Open calculator","calc"]};
+if(/thank/.test(q))return{t:"You’re welcome!"};
+if(/who are you|your name|what can you/.test(q))return{t:"I’m SmartBuddy’s offline helper. I can do maths, explain basic ideas, share study tips and open any screen. I don’t use the internet."};
+return{t:"I’m not sure about that one. Try a sum, a word like “photosynthesis”, or ask for study tips, a joke, the date or a quiz."}}
+const chat=[{r:"bot",t:"Hi! I’m your SmartBuddy. Ask me a maths question, a basic definition, or for study tips."}];
+function show(m){const ms=$("#ms");if(!ms)return;const d=document.createElement("div");d.className="m "+m.r;d.textContent=m.t;if(m.a){const b=document.createElement("button");b.className="btn sm";b.textContent=m.a[0];b.onclick=()=>go(m.a[1]);d.append(document.createElement("br"),b)}ms.append(d);ms.scrollTop=ms.scrollHeight}
+function ask(t){t=t.trim();if(!t)return;const m={r:"me",t};chat.push(m);show(m);setTimeout(()=>{const b=Object.assign({r:"bot"},bot(t));chat.push(b);show(b)},350)}
+
+/* state */
+let noteEd=null,nq="",armed="",ex="";
+const nav=[["home","Home","home"],["ai","Assistant","sparkle"],["notes","Notes","notes"],["plan","Planner","cal"],["quiz","Quiz","cup"]];
+const titles={home:"SmartBuddy",ai:"Assistant",calc:"Calculator",notes:"Notes",plan:"Study planner",quiz:"Daily quiz",prefs:"Settings & about"};
+const tiles=[["ai","Assistant","Ask anything","sparkle","#3b82f6,#6366f1"],["calc","Calculator","Quick maths","calc","#6366f1,#8b5cf6"],["notes","Notes","Save ideas","notes","#2563eb,#7c3aed"],["plan","Planner","Study goals","cal","#4f8df7,#7c6cf5"],["quiz","Daily quiz","Test yourself","cup","#7c3aed,#a855f7"],["prefs","Settings","And about","gear","#3b6cf6,#9b5cf6"]];
+const best=()=>S.quiz[dayN];
+const streak=()=>{let n=0,x=S.quiz[dayN]!=null?dayN:dayN-1;while(S.quiz[x]!=null){n++;x--}return n};
+const hr=now.getHours(),greet=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
+
+const V={
+home(){const done=S.tasks.filter(t=>t.done).length;return`<div class="card hero"><h2>${greet}${S.prefs.name?", "+esc(S.prefs.name):""}!</h2><p>What are we learning today?</p><div class="stats"><div><b>${done}/${S.tasks.length}</b>tasks done</div><div><b>${S.notes.length}</b>notes</div><div><b>${best()!=null?best()+"/5":"–"}</b>today’s quiz</div></div></div><div class="grid">${tiles.map(t=>`<button class="tile" data-a="go" data-v="${t[0]}"><i style="background:linear-gradient(135deg,${t[4]})">${I(t[3])}</i><b>${t[1]}</b><span>${t[2]}</span></button>`).join("")}</div><div class="card" style="margin-top:14px"><h3>Tip of the day</h3><div class="muted">${TIPS[dayN%TIPS.length]}</div></div>`},
+ai(){return`<div class="msgs" id="ms"></div><div class="chips">${["Study tips","Quiz me","What is 12 × 8 + 5?","Tell me a joke","What is photosynthesis?"].map(c=>`<button class="chip" data-a="chip" data-v="${c}">${c}</button>`).join("")}</div><div class="bar"><input id="ci" placeholder="Ask SmartBuddy…" autocomplete="off"><button class="send" data-a="send" aria-label="Send">${I("send",20)}</button></div>`},
+calc(){const r=(()=>{try{return ex&&/\d$|\)$|%$/.test(ex)?fmt(ev(ex)):""}catch(e){return""}})();const d=ex.replace(/\*/g,"×").replace(/\//g,"÷").replace(/-/g,"−");
+const K=[["C","fn"],["⌫","fn"],["(","fn"],[")","fn"],["7"],["8"],["9"],["÷","op","/"],["4"],["5"],["6"],["×","op","*"],["1"],["2"],["3"],["−","op","-"],["0"],["."],["%","op"],["+","op"]];
+return`<div class="disp"><small>${esc(d)||"&nbsp;"}</small><div>${r||"0"}</div></div><div class="keys">${K.map(k=>`<button class="${k[1]||""}" data-a="key" data-v="${k[2]||k[0]}">${k[0]}</button>`).join("")}<button class="eq" data-a="key" data-v="=">=</button></div>`},
+notes(){if(noteEd!==null){const n=S.notes.find(x=>x.id==noteEd)||{t:"",b:""};return`<input id="nt" class="in big" placeholder="Title" value="${esc(n.t)}"><textarea id="nb" class="in" rows="12" placeholder="Write your note…">${esc(n.b)}</textarea><div class="row"><button class="btn" data-a="nsave">Save note</button>${noteEd!=="new"?`<button class="btn ghost" data-a="ndel">Delete</button>`:""}</div><button class="link" data-a="nback">${I("back",16)} All notes</button>`}
+return`<div class="row"><input class="in" data-in="nq" placeholder="Search notes…" value="${esc(nq)}"><button class="btn sm" data-a="nnew">${I("plus",18)} New</button></div><div id="nl"></div>`},
+plan(){const d=S.tasks.filter(t=>t.done).length,p=S.tasks.length?Math.round(d/S.tasks.length*100):0;const L=[...S.tasks].sort((a,b)=>a.done-b.done||(a.d||"9").localeCompare(b.d||"9"));
+return`<div class="card"><b>${p}% complete</b><div class="bartrack"><i style="width:${p}%"></i></div><span class="muted">${d} of ${S.tasks.length} tasks done</span></div><div class="card"><input id="tt" class="in" placeholder="What do you need to study?"><div class="row"><input id="ts" class="in" placeholder="Subject"><input id="td" class="in" type="date" value="${todayISO}"></div><button class="btn w" data-a="tadd">${I("plus",18)} Add task</button></div>${L.length?L.map(t=>`<div class="card task ${t.done?"done":""}"><button class="ck" data-a="ttog" data-v="${t.id}" aria-label="Toggle done">${t.done?I("check",16):""}</button><div class="tt"><b>${esc(t.t)}</b><br><small class="${!t.done&&t.d&&t.d<todayISO?"late":""}">${esc(t.s||"General")}${t.d?" · due "+new Date(t.d+"T00:00").toLocaleDateString(undefined,{day:"numeric",month:"short"}):""}</small></div><button data-a="trm" data-v="${t.id}" aria-label="Delete task" style="color:var(--mut)">${I("trash",20)}</button></div>`).join(""):`<div class="empty">No tasks yet. Add your first one above.</div>`}`},
+quiz(){if(qz.done)return`<div class="card"><div class="muted" style="text-align:center">Your score today</div><div class="big">${qz.score}/5</div><p style="text-align:center">${["Keep practising, you’ll get there!","Good start. Try again tomorrow!","Nice effort!","Well done!","Great job!","Perfect score!"][qz.score]}</p><button class="btn w" data-a="qstart">Play again</button></div>`+hist();
+if(qz.on){const q=todayQs[qz.i];return`<p class="muted">Question ${qz.i+1} of 5</p><div class="bartrack"><i style="width:${qz.i*20}%"></i></div><div class="card"><h3>${q[0]}</h3></div>${q[1].map((o,i)=>`<button class="opt ${qz.sel==null?"":i==q[2]?"ok":i==qz.sel?"no":""}" data-a="qpick" data-v="${i}">${o}</button>`).join("")}${qz.sel!=null?`<button class="btn w" data-a="qnext">${qz.i==4?"See score":"Next question"}</button>`:""}`}
+return`<div class="card hero"><h2>Today’s quiz</h2><p>5 questions. New ones every day.</p><button class="btn" style="background:#fff;color:#5b3fe0" data-a="qstart">${best()!=null?"Play again":"Start quiz"}</button></div><div class="stats card"><div><b>${best()!=null?best()+"/5":"–"}</b>today</div><div><b>${streak()}</b>day streak</div><div><b>${Math.max(0,...Object.values(S.quiz))}/5</b>best ever</div></div>`+hist()},
+prefs(){const th=S.prefs.theme;return`<div class="card"><h3>Your name</h3><input class="in" data-in="name" placeholder="What should I call you?" value="${esc(S.prefs.name)}" style="margin:0"></div><div class="card"><h3>Appearance</h3><div class="seg">${[["auto","Auto"],["light","Light"],["dark","Dark"]].map(t=>`<button class="${th==t[0]?"on":""}" data-a="theme" data-v="${t[0]}">${t[1]}</button>`).join("")}</div></div><div class="card"><h3>Your data</h3><p class="muted" style="margin-top:0">Notes, tasks and scores are stored only on this device.</p><button class="btn ghost" data-a="reset">Erase all my data</button></div><div class="card"><h3>About SmartBuddy</h3><p style="margin-top:0">Version 1.0 prototype. A friendly study companion with an offline assistant, calculator, notes, planner and daily quiz.</p><ul class="f muted"><li>Works without internet</li><li>No ads, no accounts, no paid services</li><li>The assistant uses built-in rules, not a cloud AI</li></ul></div>`}};
+function hist(){const days=[6,5,4,3,2,1,0].map(o=>dayN-o);return`<div class="card"><h3>Last 7 days</h3><div class="days">${days.map(d=>{const s=S.quiz[d];return`<div><i style="height:${s!=null?s*12+4:4}px;opacity:${s!=null?1:.25}"></i>${s!=null?s:"·"}</div>`}).join("")}</div></div>`}
+function drawNotes(){const l=$("#nl");if(!l)return;const q=nq.toLowerCase(),L=S.notes.filter(n=>(n.t+n.b).toLowerCase().includes(q));l.innerHTML=L.length?L.map(n=>`<button class="card note" data-a="nopen" data-v="${n.id}"><b>${esc(n.t||"Untitled")}</b><p>${esc(n.b)||"No text"}</p><span class="muted">${new Date(n.u).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</span></button>`).join(""):`<div class="empty">${S.notes.length?"No notes match your search.":"No notes yet. Tap New to write your first one."}</div>`}
+
+function render(){let v=location.hash.slice(1);if(!V[v])v="home";if(v!="notes")noteEd=null;if(v!="ai"||1)armed="";
+const top=nav.some(n=>n[0]==v),m=$("#main");
+$("#hd").innerHTML=(top?logo:`<button class="ib" data-a="go" data-v="home" aria-label="Back">${I("back")}</button>`)+`<h1>${titles[v]}</h1>`+(v=="prefs"?"":`<button class="ib" data-a="go" data-v="prefs" aria-label="Settings">${I("gear",22)}</button>`);
+$("#nav").innerHTML=nav.map(n=>`<button class="${n[0]==v?"on":""}" data-a="go" data-v="${n[0]}">${I(n[2])}${n[1]}</button>`).join("");
+m.className=v=="ai"?"chat":"";m.innerHTML=V[v]();m.scrollTop=0;
+if(v=="ai")chat.forEach(show);if(v=="notes")drawNotes()}
+const go=v=>{location.hash=v;if(location.hash.slice(1)!=v)render()};
+addEventListener("hashchange",render);
+
+const A={
+go:v=>go(v),
+chip:v=>ask(v),
+send(){const i=$("#ci");ask(i.value);i.value=""},
+key(v){if(v=="C")ex="";else if(v=="⌫")ex=ex.slice(0,-1);else if(v=="="){try{if(ex)ex=fmt(ev(ex));if(/[^\d.\-e+]/.test(ex)&&!/^-?\d/.test(ex))ex=""}catch(e){toast("Check your expression")}}else{if(/[+\-*/%]/.test(v)&&/[+\-*/]$/.test(ex))ex=ex.slice(0,-1);ex+=v}render()},
+nnew(){noteEd="new";render()},nopen(v){noteEd=v;render()},nback(){noteEd=null;render()},
+nsave(){const t=$("#nt").value.trim(),b=$("#nb").value.trim();if(!t&&!b)return toast("Write something first");if(noteEd=="new")S.notes.unshift({id:Date.now(),t,b,u:Date.now()});else{const n=S.notes.find(x=>x.id==noteEd);if(n){n.t=t;n.b=b;n.u=Date.now()}}st.set("notes",S.notes);noteEd=null;render();toast("Note saved")},
+ndel(v,el){if(armed!="n"){armed="n";el.textContent="Tap again to delete";return}S.notes=S.notes.filter(x=>x.id!=noteEd);st.set("notes",S.notes);noteEd=null;armed="";render();toast("Note deleted")},
+tadd(){const t=$("#tt").value.trim();if(!t)return toast("Enter a task first");S.tasks.push({id:Date.now(),t,s:$("#ts").value.trim(),d:$("#td").value,done:false});st.set("tasks",S.tasks);render();toast("Task added")},
+ttog(v){const t=S.tasks.find(x=>x.id==v);t.done=!t.done;st.set("tasks",S.tasks);render()},
+trm(v){S.tasks=S.tasks.filter(x=>x.id!=v);st.set("tasks",S.tasks);render()},
+qstart(){qz={i:0,score:0,sel:null,on:true,done:false};render()},
+qpick(v){if(qz.sel!=null)return;qz.sel=+v;if(+v==todayQs[qz.i][2])qz.score++;render()},
+qnext(){if(qz.i==4){qz.on=false;qz.done=true;S.quiz[dayN]=Math.max(S.quiz[dayN]||0,qz.score);st.set("quiz",S.quiz)}else{qz.i++;qz.sel=null}render()},
+theme(v){S.prefs.theme=v;st.set("prefs",S.prefs);applyTheme();render()},
+reset(v,el){if(armed!="r"){armed="r";el.textContent="Tap again to erase everything";return}S.notes=[];S.tasks=[];S.quiz={};["notes","tasks","quiz"].forEach(k=>st.set(k,k=="quiz"?{}:[]));armed="";render();toast("All data erased")}};
+function applyTheme(){const r=document.documentElement;S.prefs.theme=="auto"?r.removeAttribute("data-theme"):r.setAttribute("data-theme",S.prefs.theme)}
+$("#main").addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&&A[t.dataset.a])A[t.dataset.a](t.dataset.v,t)});
+document.addEventListener("click",e=>{const t=e.target.closest("#hd [data-a],#nav [data-a]");if(t)A[t.dataset.a](t.dataset.v,t)});
+$("#main").addEventListener("input",e=>{const k=e.target.dataset.in;if(k=="nq"){nq=e.target.value;drawNotes()}if(k=="name"){S.prefs.name=e.target.value;st.set("prefs",S.prefs)}});
+$("#main").addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="ci")A.send()});
+applyTheme();render();
+if("serviceWorker" in navigator){addEventListener("load",()=>{navigator.serviceWorker.register("service-worker.js").catch(()=>{})})}
+</script>
+</body>
+</html>
